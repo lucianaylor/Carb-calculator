@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carb calculator</title>
+<meta name="claude:search" content="A daily carbohydrate calculator for people who train. Enter body weight in kg and how much you train to get a daily carb range in grams, plus an example day of meals that reaches it and easy carb swaps. Clean burgundy and white mobile-first design, like a sports nutrition planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f7,#140c0f);--ink:light-dark(#1a1214,#f6eef0);--mute:light-dark(#5f5357,#c3b5b9);--brand:#7d1c35;--brand2:light-dark(#f3e4e8,#2a151b);--line:light-dark(#e6dadd,#3a2329);--card:light-dark(#ffffff,#1d1216)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-0.02em;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--brand);color:#fff;padding:34px 0 30px}
+.hero h1{font-size:clamp(32px,6vw,50px);font-weight:700;max-width:16ch}
+.hero p{margin:12px 0 0;max-width:56ch;color:#f6dfe5;font-size:17px}
+</style>
+<header class="hero"><div class="wrap">
+<h1>How many carbs do you need?</h1>
+<p>Put in your age, weight and how much you train. You'll get a daily range and an example day of food that gets you there.</p>
+</div></header>
+
+<style>
+.tool{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px;padding:26px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+label,.lab{display:block;font-weight:500;margin:0 0 8px}
+input[type=number]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+input:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.opts{display:grid;gap:10px;margin:18px 0 0}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:48px}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand2)}
+.opt input{accent-color:var(--brand);width:20px;height:20px;margin:2px 0 0;flex:none}
+.opt b{display:block;font-weight:500}.opt span{color:var(--mute);font-size:14px}
+.big{font-size:clamp(44px,9vw,64px);font-weight:700;color:var(--brand);line-height:1;letter-spacing:-0.03em;margin:6px 0 4px}
+:root[data-theme=dark] .big{color:#ef8aa3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#ef8aa3}}
+.sub{color:var(--mute);margin:0}
+.range{margin:18px 0 6px;height:14px;border-radius:7px;background:var(--brand2);position:relative}
+.range i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--brand)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:1px solid var(--line);border-radius:10px;margin:0;cursor:pointer;font-weight:400}
+.seg label:has(input:checked){border-color:var(--brand);background:var(--brand2);font-weight:500}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg label{position:relative}.seg label:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.facts{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.facts li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.facts li span:last-child{font-weight:500;white-space:nowrap}
+.rest{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--brand2);font-size:15px}
+</style>
+<main class="wrap">
+<section class="tool">
+<form class="panel" id="f">
+<div class="row2">
+<div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" min="19" max="110" step="1" value="27"></div>
+<div><span class="lab">Sex</span><div class="seg"><label for="sx-f"><input type="radio" name="sx" id="sx-f" value="f" checked>Woman</label><label for="sx-m"><input type="radio" name="sx" id="sx-m" value="m">Man</label></div></div>
+</div>
+<label for="kg" style="margin-top:18px">Your weight (kg)</label>
+<input id="kg" type="number" inputmode="decimal" min="35" max="200" step="0.5" value="62">
+<div class="lab" style="margin-top:20px">How much do you train on a training day?</div>
+<div class="opts" id="opts"></div>
+</form>
+<div class="panel" aria-live="polite">
+<p class="sub">Aim for about</p>
+<div class="big" id="mid"></div>
+<p class="sub" id="rng"></p>
+<div class="range"><i id="bar"></i></div>
+<div class="ends"><span>3 g/kg</span><span>12 g/kg</span></div>
+<ul class="facts"><li><span>Your training range</span><span id="sp"></span></li><li><span id="ukl">UK guideline for your age</span><span id="uk"></span></li><li><span>Free sugars, keep under</span><span id="fs"></span></li><li><span>Fibre, aim for</span><span>30 g</span></li></ul>
+<p class="sub" id="why" style="margin-top:12px;font-size:14px"></p>
+<p class="rest" id="rest"></p>
+</div>
+</section>
+
+<style>
+.day h2,.swaps h2{font-size:clamp(26px,4vw,36px);margin:10px 0 6px}
+.day>p,.swaps>p{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.meal h3{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.meal h3 em{font-style:normal;color:var(--brand);font-weight:700}
+:root[data-theme=dark] .meal h3 em{color:#ef8aa3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .meal h3 em{color:#ef8aa3}}
+.meal ul{margin:10px 0 0;padding:0;list-style:none}
+.meal li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.meal li span:last-child{color:var(--mute);white-space:nowrap}
+.total{margin:16px 0 0;font-weight:500}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="day" style="padding:10px 0 26px">
+<h2>An example day</h2>
+<p>Portions scale to your number. Training in the afternoon here, so the bigger carb meals sit either side of it.</p>
+<div class="meals" id="meals"></div>
+<p class="total" id="total"></p>
+<p class="note">Carb values are approximate, for cooked weights unless it says dry.</p>
+</section>
+
+<style>
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.sw div{background:var(--brand2);border-radius:12px;padding:12px 14px}
+.sw b{display:block;font-weight:500}.sw span{color:var(--mute);font-size:14px}
+</style>
+<section class="swaps" style="padding:10px 0 30px">
+<h2>Easy 30 g swaps</h2>
+<p>Each of these is roughly 30 g of carbs, so you can swap them in and out of any meal.</p>
+<div class="sw" id="sw"></div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 8px;max-width:70ch}
+footer b{color:var(--ink);font-weight:500}
+</style>
+<footer><div class="wrap">
+<p>These are general sports nutrition ranges for healthy adults who train. Treat your number as a starting point and adjust to how you feel and recover.</p>
+<p>If you're pregnant, managing a health condition, or recovering from an eating disorder, speak to your GP or a registered dietitian first.</p>
+<p><b>Where these numbers come from</b></p>
+<p>The daily ranges (3 to 12 g per kg of bodyweight, depending on how much you train) are from the joint sports nutrition position of the American College of Sports Medicine, the Academy of Nutrition and Dietetics and Dietitians of Canada: <a href="https://pubmed.ncbi.nlm.nih.gov/26917108/" style="color:inherit">Thomas, Erdman and Burke, Nutrition and Athletic Performance (2016)</a>. The same ranges are summarised in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6950062/" style="color:inherit">this 2019 review in Nutrients</a>.</p>
+<p>The age-based minimums, free sugars limit and fibre target are from the UK government&#8217;s <a href="https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/618167/government_dietary_recommendations.pdf" style="color:inherit">Government Dietary Recommendations</a>, based on SACN and COMA advice: carbs at least 50% of daily energy and free sugars under 5%.</p>
+<p>Food carb values are rounded estimates typical of UK nutrition labels, so check the packet for exact numbers.</p>
+<p><b>@happywithlucci</b></p>
+</div></footer>
+
+<script>
+{
+const levels=[
+ {id:'light',name:'Light',desc:'Easy movement, yoga or skill work, under an hour',lo:3,hi:5},
+ {id:'mod',name:'Moderate',desc:'About an hour of lifting, classes or running',lo:5,hi:7},
+ {id:'high',name:'High',desc:'1 to 3 hours a day of hard training',lo:6,hi:10},
+ {id:'vhigh',name:'Very high',desc:'4 or more hours a day, e.g. endurance blocks',lo:8,hi:12}
+];
+const swaps=[
+ ['50 g porridge oats','dry weight'],['110 g white rice','cooked'],['175 g potatoes','boiled'],
+ ['2 slices of bread','wholemeal'],['100 g pasta','cooked'],['150 g sweet potato','baked'],
+ ['1 large banana','about 130 g'],['1 large wrap','tortilla'],['150 g lentils','cooked']
+];
+const $=i=>document.getElementById(i);
+$('opts').innerHTML=levels.map((l,i)=>`<label class="opt" for="lv-${l.id}"><input type="radio" name="lv" id="lv-${l.id}" value="${i}"${i===1?' checked':''}><span><b>${l.name}</b><span>${l.desc} · ${l.lo} to ${l.hi} g per kg</span></span></label>`).join('');
+$('sw').innerHTML=swaps.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+const r5=x=>Math.max(0,Math.round(x/5)*5);
+function day(t){
+ const plans=[
+  ['Breakfast',.25,[['Porridge oats (dry)',.6,50],['Banana',.23,100],['Berries',.1,80]],[['Greek yoghurt · 150 g',6]]],
+  ['Before training',.15,[['Slices of toast','u15',2],['Honey',.8,10],['Apple',.12,120]],[]],
+  ['After training',.30,[['White rice (cooked)',.28,120],['Lentils (cooked)',.2,80]],[['Salmon or tofu',0],['Veg',5]]],
+  ['Dinner',.22,[['Potatoes (boiled)',.17,150],['Chickpeas (cooked)',.16,80]],[['Eggs or white fish',0],['Salad and roasted veg',10]]],
+  ['Snack',.08,[['Rice cakes','u7',2],['Kiwis or oranges','u10',1]],[]]
+ ];
+ return plans.map(([name,share,flex,fixed])=>{
+  const need=Math.max(0,t*share-fixed.reduce((a,f)=>a+f[1],0));
+  const base=flex.reduce((a,[,d,b])=>a+(typeof d==='string'?+d.slice(1)*b:d*b),0);
+  const k=need/base;
+  const items=flex.map(([n,d,b])=>{
+   if(typeof d==='string'){const u=+d.slice(1),c=Math.max(1,Math.round(b*k));return [`${n}, ${c}`,null,c*u]}
+   const g=Math.max(10,r5(b*k));return [n,g,g*d]});
+  return [name,items.concat(fixed.map(f=>[f[0],null,f[1]]))];
+ });
+}
+function run(){
+ const kg=parseFloat($('kg').value);
+ const lv=levels[+(document.querySelector('input[name=lv]:checked')?.value??1)];
+ if(!(kg>=35&&kg<=200)){$('mid').textContent='–';$('rng').textContent='Enter a weight between 35 and 200 kg.';$('meals').innerHTML='';$('total').textContent='';$('rest').textContent='';return}
+ const age=parseInt($('age').value,10),man=$('sx-m').checked;
+ if(!(age>=19&&age<=110)){$('mid').textContent='–';$('rng').textContent='This calculator is for adults aged 19 and over.';$('meals').innerHTML='';$('total').textContent='';$('rest').textContent='';$('why').textContent='';return}
+ const band=age<65?0:age<75?1:2;
+ const uk=[[267,255,245],[333,312,306]][man?1:0][band];
+ const lo=Math.round(kg*lv.lo),hi=Math.round(kg*lv.hi),sp=r5(kg*(lv.lo+lv.hi)/2);
+ const mid=Math.max(sp,uk);
+ $('mid').textContent=mid+' g';
+ $('rng').textContent='of carbs a day.';
+ $('sp').textContent=`${lo} to ${hi} g`;
+ $('ukl').textContent=`UK guideline, ${man?'men':'women'} ${['19 to 64','65 to 74','75+'][band]}`;
+ $('uk').textContent=`at least ${uk} g`;
+ $('fs').textContent=(man?33:27)+' g';
+ $('why').textContent=sp>=uk?'Your number is the middle of your training range, which is above the UK minimum for your age.':'The middle of your training range is below the UK minimum for your age, so your number is set to the UK minimum.';
+ const bar=$('bar');bar.style.left=((lv.lo-3)/9*100)+'%';bar.style.width=((lv.hi-lv.lo)/9*100)+'%';
+ $('rest').textContent=`On rest days, don't drop below the UK minimum of ${uk} g.`;
+ const meals=day(mid);let tot=0;
+ $('meals').innerHTML=meals.map(([n,items])=>{const c=items.reduce((a,i)=>a+i[2],0);tot+=c;return `<div class="meal"><h3>${n}<em>${Math.round(c)} g</em></h3><ul>${items.map(i=>`<li><span>${i[0]}${i[1]?' · '+i[1]+' g':''}</span><span>${Math.round(i[2])} g carbs</span></li>`).join('')}</ul></div>`}).join('');
+ $('total').textContent=`Total: about ${Math.round(tot)} g of carbs.`;
+}
+$('f').addEventListener('input',run);$('f').addEventListener('change',run);$('f').addEventListener('submit',e=>e.preventDefault());
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
